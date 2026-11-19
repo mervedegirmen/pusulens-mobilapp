@@ -1,0 +1,21 @@
+# IntelliJ ve VS Code
+.idea/
+.vscode/
+
+# React Native ve Expo
+**/node_modules/
+**/.expo/
+**/dist/
+
+# Spring Boot ve Maven
+**/target/
+
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Sistem dosyalari
+.DS_Store
+Thumbs.db
+*.log

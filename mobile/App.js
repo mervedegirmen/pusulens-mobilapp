@@ -1,4 +1,4 @@
-
+import TripPreferencesScreen from './screens/TripPreferencesScreen';
 import React, { useState } from 'react';
 import {
   View,
@@ -49,7 +49,16 @@ const places = [
 
 export default function App() {
   const [search, setSearch] = useState('');
+  const [currentScreen, setCurrentScreen] = useState('home');
 
+if (currentScreen === 'preferences') {
+  return (
+    <TripPreferencesScreen
+      onBack={() => setCurrentScreen('home')}
+    />
+  );
+}
+  
   const comingSoon = (feature) => {
     Alert.alert(
       'Pusulens',
@@ -123,7 +132,7 @@ export default function App() {
               </Text>
               <TouchableOpacity
                 style={styles.heroButton}
-                onPress={() => comingSoon('Gezi planlama')}
+                onPress={() => setCurrentScreen('preferences')}
               >
                 <Text style={styles.heroButtonText}>
                   Rotanı Oluştur  →

@@ -31,27 +31,44 @@ public class GeoapifyService {
         this.jsonMapper = jsonMapper;
     }
 
-    // Geoapify'dan gelen ham JSON
-
-
+    // Sultanahmet icin ham JSON getirir
     public String getSultanahmetPlaces() {
         return getPlacesAround(41.0054, 28.9760, 1500);
     }
 
+    // Varsayilan kategorilerle konuma gore arama
     public String getPlacesAround(
             double latitude,
             double longitude,
             int radiusMeters) {
 
+        return getPlacesAround(
+                latitude,
+                longitude,
+                radiusMeters,
+                "tourism.sights,entertainment.museum"
+        );
+    }
+
+    // Konuma ve kategorilere gore Geoapify sorgusu
+    public String getPlacesAround(
+            double latitude,
+            double longitude,
+            int radiusMeters,
+            String categories) {
+
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .queryParam("categories",
-                                "tourism.sights,entertainment.museum")
-                        .queryParam("filter",
+                        .queryParam("categories", categories)
+                        .queryParam(
+                                "filter",
                                 "circle:" + longitude + ","
-                                        + latitude + "," + radiusMeters)
-                        .queryParam("bias",
-                                "proximity:" + longitude + "," + latitude)
+                                        + latitude + "," + radiusMeters
+                        )
+                        .queryParam(
+                                "bias",
+                                "proximity:" + longitude + "," + latitude
+                        )
                         .queryParam("lang", "tr")
                         .queryParam("limit", 30)
                         .queryParam("apiKey", apiKey)
@@ -60,21 +77,38 @@ public class GeoapifyService {
                 .body(String.class);
     }
 
-
-
-    // JSON'u Pusulens formatına dönüştürür
-
+    // Sultanahmet icin sadelestirilmis yer listesi
     public List<PlaceResponse> getSultanahmetPlaceResponses() {
         return getPlaceResponsesAround(41.0054, 28.9760, 1500);
     }
 
+    // Varsayilan kategorilerle yer listesi
     public List<PlaceResponse> getPlaceResponsesAround(
             double latitude,
             double longitude,
             int radiusMeters) {
 
+        return getPlaceResponsesAround(
+                latitude,
+                longitude,
+                radiusMeters,
+                "tourism.sights,entertainment.museum"
+        );
+    }
+
+    // Dinamik konum ve kategorilerle yer listesi
+    public List<PlaceResponse> getPlaceResponsesAround(
+            double latitude,
+            double longitude,
+            int radiusMeters,
+            String categories) {
+
         String json = getPlacesAround(
-                latitude, longitude, radiusMeters);
+                latitude,
+                longitude,
+                radiusMeters,
+                categories
+        );
 
         JsonNode root = jsonMapper.readTree(json);
 
@@ -83,35 +117,41 @@ public class GeoapifyService {
         for (JsonNode feature : root.path("features")) {
 
             JsonNode properties = feature.path("properties");
-            JsonNode coordinates =
-                    feature.path("geometry").path("coordinates");
 
+            JsonNode coordinates = feature
+                    .path("geometry")
+                    .path("coordinates");
+
+            // Varsa Turkce isim tercih edilir
             String name = properties
                     .path("name_international")
                     .path("tr")
-                    .asText("");
+                    .asString("");
 
             if (name.isBlank()) {
-                name = properties.path("name").asText("");
+                name = properties.path("name").asString("");
             }
 
+            // Eksik veriye sahip kayitlari atla
             if (name.isBlank() || coordinates.size() < 2) {
                 continue;
             }
 
-            List<String> categories = new ArrayList<>();
+            // Yerin Geoapify kategorilerini oku
+            List<String> placeCategories = new ArrayList<>();
 
             for (JsonNode category : properties.path("categories")) {
-                categories.add(category.asText());
+                placeCategories.add(category.asString());
             }
 
+            // Geoapify verisini Pusulens DTO'suna donustur
             PlaceResponse place = new PlaceResponse(
-                    properties.path("place_id").asText(""),
+                    properties.path("place_id").asString(""),
                     name,
-                    properties.path("formatted").asText(""),
+                    properties.path("formatted").asString(""),
                     coordinates.get(1).asDouble(),
                     coordinates.get(0).asDouble(),
-                    categories
+                    placeCategories
             );
 
             places.add(place);

@@ -1,6 +1,7 @@
 import TripPreferencesScreen from './screens/TripPreferencesScreen';
 import AuthScreen from './screens/AuthScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import FavoritesScreen from './screens/FavoritesScreen';
 import React, { useState } from 'react';
 import {
   View,
@@ -52,6 +53,7 @@ const places = [
 export default function App() {
   const [search, setSearch] = useState('');
   const [currentScreen, setCurrentScreen] = useState('auth');
+  const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
 if (currentScreen === 'auth') {
   return <AuthScreen />;
 }
@@ -59,6 +61,17 @@ if (currentScreen === 'profile') {
   return (
     <ProfileScreen
       onBack={() => setCurrentScreen('home')}
+      onFavorites={() => {
+  setFavoritesReturnScreen('profile');
+  setCurrentScreen('favorites');
+}}
+    />
+  );
+}
+if (currentScreen === 'favorites') {
+  return (
+    <FavoritesScreen
+      onBack={() => setCurrentScreen(favoritesReturnScreen)}
     />
   );
 }
@@ -274,8 +287,13 @@ if (currentScreen === 'preferences') {
             key={tab.label}
             style={styles.navItem}
             onPress={() => {
-              if (index !== 0) comingSoon(tab.label);
-            }}
+  if (tab.label === 'Favoriler') {
+    setFavoritesReturnScreen('home');
+    setCurrentScreen('favorites');
+  } else if (index !== 0) {
+    comingSoon(tab.label);
+  }
+}}
           >
             <Text
               style={[

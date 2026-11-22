@@ -1,4 +1,5 @@
 import TripPreferencesScreen from './screens/TripPreferencesScreen';
+import AuthScreen from './screens/AuthScreen';
 import React, { useState } from 'react';
 import {
   View,
@@ -49,8 +50,10 @@ const places = [
 
 export default function App() {
   const [search, setSearch] = useState('');
-  const [currentScreen, setCurrentScreen] = useState('home');
-
+  const [currentScreen, setCurrentScreen] = useState('auth');
+if (currentScreen === 'auth') {
+  return <AuthScreen />;
+}
 if (currentScreen === 'preferences') {
   return (
     <TripPreferencesScreen

@@ -63,9 +63,19 @@ public class GeoapifyService {
 
 
     // JSON'u Pusulens formatına dönüştürür
-    public List<PlaceResponse> getSultanahmetPlaceResponses() {
 
-        String json = getSultanahmetPlaces();
+    public List<PlaceResponse> getSultanahmetPlaceResponses() {
+        return getPlaceResponsesAround(41.0054, 28.9760, 1500);
+    }
+
+    public List<PlaceResponse> getPlaceResponsesAround(
+            double latitude,
+            double longitude,
+            int radiusMeters) {
+
+        String json = getPlacesAround(
+                latitude, longitude, radiusMeters);
+
         JsonNode root = jsonMapper.readTree(json);
 
         List<PlaceResponse> places = new ArrayList<>();

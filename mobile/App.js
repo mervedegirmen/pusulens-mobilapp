@@ -1,5 +1,6 @@
 import TripPreferencesScreen from './screens/TripPreferencesScreen';
 import AuthScreen from './screens/AuthScreen';
+import ProfileScreen from './screens/ProfileScreen';
 import React, { useState } from 'react';
 import {
   View,
@@ -54,6 +55,13 @@ export default function App() {
 if (currentScreen === 'auth') {
   return <AuthScreen />;
 }
+if (currentScreen === 'profile') {
+  return (
+    <ProfileScreen
+      onBack={() => setCurrentScreen('home')}
+    />
+  );
+}
 if (currentScreen === 'preferences') {
   return (
     <TripPreferencesScreen
@@ -90,7 +98,7 @@ if (currentScreen === 'preferences') {
 
           <TouchableOpacity
             style={styles.profile}
-            onPress={() => comingSoon('Profil')}
+            onPress={() => setCurrentScreen('profile')}
           >
             <Text style={styles.profileText}>P</Text>
           </TouchableOpacity>

@@ -24,7 +24,7 @@ const MENU_ITEMS = [
   { icon: '⚙', title: 'Hesap Ayarları', subtitle: 'Hesap bilgilerimi düzenle' },
 ];
 
-export default function ProfileScreen({ onBack, onFavorites }) {
+export default function ProfileScreen({ onBack, onFavorites, onRoutes }) {
   const showComingSoon = (feature) => {
     Alert.alert(
       'Yakında hazır!',
@@ -111,12 +111,14 @@ export default function ProfileScreen({ onBack, onFavorites }) {
                 index !== MENU_ITEMS.length - 1 && styles.menuBorder,
               ]}
               onPress={() => {
-                if (item.title === 'Favorilerim') {
-                onFavorites();
-                } else {
-                showComingSoon(item.title);
-                }
-            }}
+  if (item.title === 'Favorilerim') {
+    onFavorites();
+  } else if (item.title === 'Rotalarım') {
+    onRoutes();
+  } else {
+    showComingSoon(item.title);
+  }
+}}
             >
               <View style={styles.menuIcon}>
                 <Text style={styles.menuIconText}>{item.icon}</Text>

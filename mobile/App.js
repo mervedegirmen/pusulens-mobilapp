@@ -2,6 +2,7 @@ import TripPreferencesScreen from './screens/TripPreferencesScreen';
 import AuthScreen from './screens/AuthScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
+import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
 import {
   View,
@@ -54,6 +55,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [currentScreen, setCurrentScreen] = useState('auth');
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
+  const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
 if (currentScreen === 'auth') {
   return <AuthScreen />;
 }
@@ -65,6 +67,10 @@ if (currentScreen === 'profile') {
   setFavoritesReturnScreen('profile');
   setCurrentScreen('favorites');
 }}
+onRoutes={() => {
+  setRoutesReturnScreen('profile');
+  setCurrentScreen('routes');
+}}
     />
   );
 }
@@ -72,6 +78,13 @@ if (currentScreen === 'favorites') {
   return (
     <FavoritesScreen
       onBack={() => setCurrentScreen(favoritesReturnScreen)}
+    />
+  );
+}
+if (currentScreen === 'routes') {
+  return (
+    <MyRoutesScreen
+      onBack={() => setCurrentScreen(routesReturnScreen)}
     />
   );
 }
@@ -286,10 +299,13 @@ if (currentScreen === 'preferences') {
           <TouchableOpacity
             key={tab.label}
             style={styles.navItem}
-            onPress={() => {
+           onPress={() => {
   if (tab.label === 'Favoriler') {
     setFavoritesReturnScreen('home');
     setCurrentScreen('favorites');
+  } else if (tab.label === 'Rotalarım') {
+    setRoutesReturnScreen('home');
+    setCurrentScreen('routes');
   } else if (index !== 0) {
     comingSoon(tab.label);
   }

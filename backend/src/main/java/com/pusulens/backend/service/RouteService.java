@@ -17,13 +17,16 @@ public class RouteService {
 
     private static final int SEARCH_RADIUS_METERS = 5000;
     private static final int VISIT_MINUTES = 40;
-    private static final double WALKING_METERS_PER_MINUTE = 75.0;
-    private static final double DETOUR_FACTOR = 1.3;
 
     private final PlaceService placeService;
+    private final GeoapifyRoutingService routingService;
 
-    public RouteService(PlaceService placeService) {
+    public RouteService(
+            PlaceService placeService,
+            GeoapifyRoutingService routingService) {
+
         this.placeService = placeService;
+        this.routingService = routingService;
     }
 
     public RouteResponse generateRoute(RouteRequest request) {
@@ -65,15 +68,19 @@ public class RouteService {
 
             for (PlaceResponse place : sorted) {
 
-                double distance = distanceMeters(
-                        currentLat, currentLon,
-                        place.latitude(), place.longitude()
-                );
+                int travelMinutes;
 
-                int travelMinutes = (int) Math.ceil(
-                        distance * DETOUR_FACTOR
-                                / WALKING_METERS_PER_MINUTE
-                );
+                try {
+                    travelMinutes = routingService.getWalkingMinutes(
+                            currentLat,
+                            currentLon,
+                            place.latitude(),
+                            place.longitude()
+                    );
+                } catch (Exception e) {
+                    // Rota bulunamayan duragi atla.
+                    continue;
+                }
 
                 int projectedTotal =
                         totalVisit + totalTravel

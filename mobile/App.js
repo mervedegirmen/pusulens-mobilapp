@@ -4,7 +4,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
 import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
-import { getCities, getPlaces } from './services/api';
+import { getCities, getPlaces, getNearbyPlaces } from './services/api';
 import {
   View,
   Text,
@@ -67,6 +67,7 @@ export default function App() {
 
   loadPlaces();
 }, []);
+
   const [currentScreen, setCurrentScreen] = useState('auth');
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');

@@ -20,3 +20,30 @@ export async function getPlaces() {
 
   return response.json();
 }
+
+export async function getNearbyPlaces(
+  latitude,
+  longitude,
+  radius = 1500,
+  interests = []
+) {
+  const params = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+    radius: String(radius),
+  });
+
+  if (interests.length > 0) {
+    params.append('interests', interests.join(','));
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/places/nearby?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`Yakındaki yerler alınamadı. Hata: ${response.status}`);
+  }
+
+  return response.json();
+}

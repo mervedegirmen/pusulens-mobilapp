@@ -4,6 +4,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
 import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
+import { getCities } from './services/api';
 import {
   View,
   Text,

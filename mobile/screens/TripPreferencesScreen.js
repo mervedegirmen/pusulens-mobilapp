@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getCities } from '../services/api';
 import {
     View,
     Text,
@@ -23,6 +24,25 @@ const DURATIONS = ['2 saat', '4 saat', '6 saat', 'Tam gün'];
 export default function TripPreferencesScreen({ onBack }) {
     const [selectedInterests, setSelectedInterests] = useState([]);
     const [selectedDuration, setSelectedDuration] = useState('4 saat');
+    const [cities, setCities] = useState([]);
+    const [selectedCity, setSelectedCity] = useState('');
+
+    useEffect(() => {
+  const loadCities = async () => {
+    try {
+      const cityList = await getCities();
+      setCities(cityList);
+
+      if (cityList.length > 0) {
+        setSelectedCity(cityList[0]);
+      }
+    } catch (error) {
+      console.log('Şehirler alınamadı:', error.message);
+    }
+  };
+
+  loadCities();
+}, []);
 
     const toggleInterest = (interest) => {
         setSelectedInterests((current) =>
@@ -33,6 +53,13 @@ export default function TripPreferencesScreen({ onBack }) {
     };
 
     const handleGenerateRoute = () => {
+        if (!selectedCity) {
+        Alert.alert(
+            'Şehir seçilemedi',
+            'Şehir listesi henüz yüklenmedi. API bağlantısını kontrol edip tekrar dene.'
+        );
+        return;
+    }
         if (selectedInterests.length === 0) {
             Alert.alert('İlgi alanı seç', 'En az bir ilgi alanı seçmelisin.');
             return;
@@ -40,7 +67,7 @@ export default function TripPreferencesScreen({ onBack }) {
 
         Alert.alert(
             'Tercihlerin kaydedildi!',
-            `Şehir: İstanbul\nSüre: ${selectedDuration}\nİlgi alanları: ${selectedInterests.join(', ')}\n\nRota oluşturma özelliğini sonraki aşamada ekleyeceğiz.`
+            `Şehir: ${selectedCity}\nSüre: ${selectedDuration}\nİlgi alanları: ${selectedInterests.join(', ')}\n\nRota oluşturma özelliğini sonraki aşamada ekleyeceğiz.`
         );
     };
 
@@ -71,9 +98,24 @@ export default function TripPreferencesScreen({ onBack }) {
 
                 <Text style={styles.sectionTitle}>Nereye gitmek istiyorsun?</Text>
                 <View style={styles.cityCard}>
-                    <Text style={styles.cityText}>📍 İstanbul</Text>
-                    <Text style={styles.cityHint}>İlk sürüm için seçili şehir</Text>
-                </View>
+  {cities.length > 0 ? (
+    cities.map((city) => (
+      <TouchableOpacity
+        key={city}
+        onPress={() => setSelectedCity(city)}
+        style={{ paddingVertical: 8 }}
+      >
+        <Text style={styles.cityText}>
+          {selectedCity === city ? '●' : '○'} 📍 {city}
+        </Text>
+      </TouchableOpacity>
+    ))
+  ) : (
+    <Text style={styles.cityText}>
+      Şehir listesi henüz alınamadı.
+    </Text>
+  )}
+</View>
 
                 <Text style={styles.sectionTitle}>Neler ilgini çekiyor?</Text>
                 <Text style={styles.helper}>Birden fazla seçenek işaretleyebilirsin.</Text>

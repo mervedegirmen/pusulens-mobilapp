@@ -44,7 +44,7 @@ const CITY_COORDINATES = {
     },
 };
 
-export default function TripPreferencesScreen({ onBack }) {
+export default function TripPreferencesScreen({ onBack, onRouteGenerated }) {
     const [selectedInterests, setSelectedInterests] = useState([]);
     const [selectedDuration, setSelectedDuration] = useState('4 saat');
     const [cities, setCities] = useState([]);
@@ -106,14 +106,7 @@ export default function TripPreferencesScreen({ onBack }) {
             interests
         );
 
-        const stopNames = route.stops
-            .map((stop, index) => `${index + 1}. ${stop.name}`)
-            .join('\n');
-
-        Alert.alert(
-            'Rotan hazır! 🗺️',
-            `${stopNames || 'Uygun durak bulunamadı.'}\n\nToplam süre: ${route.totalDurationMinutes} dakika`
-        );
+        onRouteGenerated(route);
     } catch (error) {
         Alert.alert('Rota oluşturulamadı', error.message);
     }

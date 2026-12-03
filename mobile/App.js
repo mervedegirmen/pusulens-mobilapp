@@ -5,6 +5,7 @@ import FavoritesScreen from './screens/FavoritesScreen';
 import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
 import { getCities, getPlaces, getNearbyPlaces } from './services/api';
+import RouteResultsScreen from './screens/RouteResultsScreen';
 import {
   View,
   Text,
@@ -69,6 +70,7 @@ export default function App() {
 }, []);
 
   const [currentScreen, setCurrentScreen] = useState('auth');
+  const [generatedRoute, setGeneratedRoute] = useState(null);
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
 if (currentScreen === 'auth') {
@@ -103,10 +105,22 @@ if (currentScreen === 'routes') {
     />
   );
 }
+if (currentScreen === 'routeResults') {
+  return (
+    <RouteResultsScreen
+      route={generatedRoute}
+      onBack={() => setCurrentScreen('preferences')}
+    />
+  );
+}
 if (currentScreen === 'preferences') {
   return (
     <TripPreferencesScreen
       onBack={() => setCurrentScreen('home')}
+      onRouteGenerated={(route) => {
+  setGeneratedRoute(route);
+  setCurrentScreen('routeResults');
+}}
     />
   );
 }

@@ -47,3 +47,24 @@ export async function getNearbyPlaces(
 
   return response.json();
 }
+
+export async function generateRoute(latitude, longitude, durationMinutes, interests) {
+  const response = await fetch(`${API_BASE_URL}/api/routes/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      latitude,
+      longitude,
+      durationMinutes,
+      interests,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Rota oluşturulamadı: ${response.status}`);
+  }
+
+  return response.json();
+}

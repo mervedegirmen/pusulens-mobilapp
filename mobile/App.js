@@ -4,7 +4,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
 import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
-import { getCities } from './services/api';
+import { getCities, getPlaces } from './services/api';
 import {
   View,
   Text,
@@ -54,6 +54,19 @@ const places = [
 
 export default function App() {
   const [search, setSearch] = useState('');
+  const [apiPlaces, setApiPlaces] = useState([]);
+  React.useEffect(() => {
+  const loadPlaces = async () => {
+    try {
+      const placesFromApi = await getPlaces();
+      setApiPlaces(placesFromApi);
+    } catch (error) {
+      console.log('Gezilecek yerler alınamadı:', error.message);
+    }
+  };
+
+  loadPlaces();
+}, []);
   const [currentScreen, setCurrentScreen] = useState('auth');
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
@@ -243,7 +256,47 @@ if (currentScreen === 'preferences') {
             </TouchableOpacity>
           ))}
         </ScrollView>
+          <Text style={styles.sectionTitle}>
+  Gezilecek Yerler
+</Text>
 
+{apiPlaces.length > 0 ? (
+  apiPlaces.map((place) => (
+    <View
+      key={place.id}
+      style={{
+        backgroundColor: '#FFFFFF',
+        borderRadius: 16,
+        padding: 18,
+        marginBottom: 12,
+      }}
+    >
+      <Text
+        style={{
+          color: '#173D32',
+          fontSize: 18,
+          fontWeight: '700',
+        }}
+      >
+        📍 {place.name}
+      </Text>
+
+      <Text
+        style={{
+          color: '#777E75',
+          fontSize: 13,
+          marginTop: 6,
+        }}
+      >
+        {place.category}
+      </Text>
+    </View>
+  ))
+) : (
+  <Text style={{ color: '#777E75', marginBottom: 18 }}>
+    Henüz gezilecek yer bilgisi alınamadı.
+  </Text>
+)}
         <Text style={styles.sectionTitle}>
           Nasıl keşfetmek istersin?
         </Text>

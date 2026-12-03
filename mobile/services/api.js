@@ -10,3 +10,13 @@ export async function getCities() {
 
   return response.json();
 }
+
+export async function getPlaces() {
+  const response = await fetch(`${API_BASE_URL}/api/places`);
+
+  if (!response.ok) {
+    throw new Error(`Gezilecek yerler alınamadı. Hata: ${response.status}`);
+  }
+
+  return response.json();
+}

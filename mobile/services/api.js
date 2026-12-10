@@ -1,5 +1,5 @@
 
-const API_BASE_URL = 'http://172.29.3.6:8080';
+const API_BASE_URL = 'http://172.29.3.226:8080';
 
 export async function getCities() {
   const response = await fetch(`${API_BASE_URL}/api/cities`);
@@ -64,6 +64,38 @@ export async function generateRoute(latitude, longitude, durationMinutes, intere
 
   if (!response.ok) {
     throw new Error(`Rota oluşturulamadı: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function registerUser(name, email, password) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ name, email, password }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Kayıt başarısız: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function loginUser(email, password) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Giriş başarısız: ${response.status}`);
   }
 
   return response.json();

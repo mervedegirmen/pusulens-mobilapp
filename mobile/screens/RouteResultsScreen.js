@@ -1,4 +1,5 @@
 import React from 'react';
+import MapView, { Marker } from 'react-native-maps';
 import {
   View,
   Text,
@@ -36,7 +37,29 @@ export default function RouteResultsScreen({ route, onBack }) {
   🚶 Toplam yürüyüş: {route?.totalTravelMinutes ?? 0} dakika
 </Text>
         </View>
-
+        {stops.length > 0 && (
+  <MapView
+    style={{ height: 280, borderRadius: 18, marginBottom: 24 }}
+    initialRegion={{
+      latitude: stops[0].latitude,
+      longitude: stops[0].longitude,
+      latitudeDelta: 0.025,
+      longitudeDelta: 0.025,
+    }}
+  >
+    {stops.map((stop, index) => (
+      <Marker
+        key={stop.placeId ?? index}
+        coordinate={{
+          latitude: stop.latitude,
+          longitude: stop.longitude,
+        }}
+        title={`${index + 1}. ${stop.name}`}
+        description={stop.address}
+      />
+    ))}
+  </MapView>
+)}
         <Text style={styles.sectionTitle}>Gezi Durakların</Text>
 
         {stops.map((stop, index) => (

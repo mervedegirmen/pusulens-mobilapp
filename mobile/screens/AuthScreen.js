@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { registerUser, loginUser } from '../services/api';
 import {
     View,
     Text,
@@ -21,7 +22,7 @@ const COLORS = {
     border: '#DCE5DC',
 };
 
-export default function AuthScreen() {
+export default function AuthScreen({ onLoginSuccess }) {
     const [mode, setMode] = useState('login');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -40,7 +41,7 @@ export default function AuthScreen() {
         setShowPassword(false);
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (isRegister && !name.trim()) {
             Alert.alert('Eksik bilgi', 'Lütfen adını gir.');
             return;
@@ -74,10 +75,19 @@ export default function AuthScreen() {
             return;
         }
 
-        Alert.alert(
-            'Yakında hazır!',
-            'Giriş ve kayıt işlemleri backend bağlantısı tamamlandığında kullanılabilecek.'
-        );
+        try {
+    if (isRegister) {
+        await registerUser(name.trim(), email.trim(), password);
+        Alert.alert('Başarılı', 'Kaydın oluşturuldu! Şimdi giriş yapabilirsin.');
+        changeMode('login');
+    } else {
+        const user = await loginUser(email.trim(), password);
+        Alert.alert('Hoş geldin!', `${user.name}, giriş başarılı!`);
+        onLoginSuccess?.(user);
+    }
+} catch (error) {
+    Alert.alert('İşlem başarısız', error.message);
+}
     };
 
     return (

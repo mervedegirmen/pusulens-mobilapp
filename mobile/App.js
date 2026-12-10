@@ -71,14 +71,27 @@ export default function App() {
 
   const [currentScreen, setCurrentScreen] = useState('auth');
   const [generatedRoute, setGeneratedRoute] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
 if (currentScreen === 'auth') {
-  return <AuthScreen onLoginSuccess={() => setCurrentScreen('home')} />;
+  return (
+  <AuthScreen
+    onLoginSuccess={(user) => {
+      setCurrentUser(user);
+      setCurrentScreen('home');
+    }}
+  />
+);
 }
 if (currentScreen === 'profile') {
   return (
     <ProfileScreen
+      user={currentUser}
+      onLogout={() => {
+  setCurrentUser(null);
+  setCurrentScreen('auth');
+}}
       onBack={() => setCurrentScreen('home')}
       onFavorites={() => {
   setFavoritesReturnScreen('profile');

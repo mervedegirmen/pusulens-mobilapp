@@ -100,3 +100,54 @@ export async function loginUser(email, password) {
 
   return response.json();
 }
+
+export async function getFavorites(accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/favorites`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Favoriler alınamadı: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function deleteFavorite(id, accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/favorites/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Favori silinemedi: ${response.status}`);
+  }
+}
+
+export async function addFavorite(place, accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/favorites`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      placeId: String(place.placeId),
+      name: place.name,
+      address: place.address,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      categories: place.categories ?? [],
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Favori eklenemedi: ${response.status}`);
+  }
+
+  return response.json();
+}

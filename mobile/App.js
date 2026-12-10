@@ -107,6 +107,7 @@ onRoutes={() => {
 if (currentScreen === 'favorites') {
   return (
     <FavoritesScreen
+      accessToken={currentUser?.accessToken}
       onBack={() => setCurrentScreen(favoritesReturnScreen)}
     />
   );
@@ -122,6 +123,7 @@ if (currentScreen === 'routeResults') {
   return (
     <RouteResultsScreen
       route={generatedRoute}
+      accessToken={currentUser?.accessToken}
       onBack={() => setCurrentScreen('preferences')}
     />
   );

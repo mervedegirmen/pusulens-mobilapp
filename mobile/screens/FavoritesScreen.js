@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getFavorites, deleteFavorite } from '../services/api';
 import {
   View,
   Text,
@@ -9,35 +10,23 @@ import {
   Alert,
 } from 'react-native';
 
-const SAMPLE_FAVORITES = [
-  {
-    id: '1',
-    name: 'Kapadokya',
-    location: 'Nevşehir, Türkiye',
-    category: 'Doğa & Keşif',
-    image:
-      'https://images.unsplash.com/photo-1570939274717-7eda259b50ed?w=800',
-  },
-  {
-    id: '2',
-    name: 'Efes Antik Kenti',
-    location: 'İzmir, Türkiye',
-    category: 'Tarih & Kültür',
-    image:
-      'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',
-  },
-  {
-    id: '3',
-    name: 'Pamukkale',
-    location: 'Denizli, Türkiye',
-    category: 'Doğa & Keşif',
-    image:
-      'https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=800',
-  },
-];
+export default function FavoritesScreen({ onBack, accessToken }) {
+  const [favorites, setFavorites] = useState([]);
 
-export default function FavoritesScreen({ onBack }) {
-  const [favorites, setFavorites] = useState(SAMPLE_FAVORITES);
+  React.useEffect(() => {
+  if (!accessToken) return;
+
+  const loadFavorites = async () => {
+    try {
+      const data = await getFavorites(accessToken);
+      setFavorites(data);
+    } catch (error) {
+      Alert.alert('Hata', 'Favoriler yüklenemedi: ' + error.message);
+    }
+  };
+
+  loadFavorites();
+}, [accessToken]);
 
   const removeFavorite = (id) => {
     Alert.alert(
@@ -48,11 +37,16 @@ export default function FavoritesScreen({ onBack }) {
         {
           text: 'Kaldır',
           style: 'destructive',
-          onPress: () => {
-            setFavorites((current) =>
-              current.filter((item) => item.id !== id)
-            );
-          },
+          onPress: async () => {
+  try {
+    await deleteFavorite(id, accessToken);
+    setFavorites((current) =>
+      current.filter((item) => item.id !== id)
+    );
+  } catch (error) {
+    Alert.alert('Hata', 'Favori silinemedi: ' + error.message);
+  }
+},
         },
       ]
     );
@@ -92,14 +86,10 @@ export default function FavoritesScreen({ onBack }) {
         ) : (
           favorites.map((item) => (
             <View key={item.id} style={styles.card}>
-              <Image
-                source={{ uri: item.image }}
-                style={styles.cardImage}
-              />
-
+              
               <View style={styles.cardBody}>
                 <View style={styles.cardTop}>
-                  <Text style={styles.category}>{item.category}</Text>
+                  <Text style={styles.category}>📍 Gezilecek Yer</Text>
 
                   <TouchableOpacity
                     onPress={() => removeFavorite(item.id)}
@@ -110,7 +100,7 @@ export default function FavoritesScreen({ onBack }) {
                 </View>
 
                 <Text style={styles.placeName}>{item.name}</Text>
-                <Text style={styles.location}>⌖ {item.location}</Text>
+                <Text style={styles.location}>⌖ {item.address}</Text>
               </View>
             </View>
           ))

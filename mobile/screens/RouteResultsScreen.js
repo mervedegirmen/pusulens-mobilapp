@@ -1,4 +1,5 @@
 import React from 'react';
+import { addFavorite } from '../services/api';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import {
   View,
@@ -7,10 +8,19 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  Alert,
 } from 'react-native';
 
-export default function RouteResultsScreen({ route, onBack }) {
+export default function RouteResultsScreen({ route, onBack, accessToken }) {
   const stops = route?.stops ?? [];
+  const handleAddFavorite = async (stop) => {
+  try {
+    await addFavorite(stop, accessToken);
+    Alert.alert('Başarılı', 'Yer favorilerine eklendi! ❤️');
+  } catch (error) {
+    Alert.alert('Hata', 'Favori eklenemedi: ' + error.message);
+  }
+};
 
   return (
     <SafeAreaView style={styles.container}>
@@ -74,6 +84,11 @@ export default function RouteResultsScreen({ route, onBack }) {
           <View key={stop.placeId ?? index} style={styles.stopCard}>
             <Text style={styles.stopNumber}>DURAK {index + 1}</Text>
             <Text style={styles.stopName}>{stop.name}</Text>
+            <TouchableOpacity onPress={() => handleAddFavorite(stop)}>
+  <Text style={{ color: '#315F46', fontSize: 15, marginVertical: 10 }}>
+    ♡ Favorilere Ekle
+  </Text>
+</TouchableOpacity>
             <Text style={styles.stopAddress}>📍 {stop.address}</Text>
             <Text style={styles.stopDuration}>
               ⏱️ Ziyaret: {stop.visitMinutes} dakika

@@ -1,5 +1,5 @@
 import React from 'react';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import {
   View,
   Text,
@@ -47,6 +47,14 @@ export default function RouteResultsScreen({ route, onBack }) {
       longitudeDelta: 0.025,
     }}
   >
+    <Polyline
+  coordinates={stops.map((stop) => ({
+    latitude: stop.latitude,
+    longitude: stop.longitude,
+  }))}
+  strokeColor="#315F46"
+  strokeWidth={4}
+/>
     {stops.map((stop, index) => (
       <Marker
         key={stop.placeId ?? index}

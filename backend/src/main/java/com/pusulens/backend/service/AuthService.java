@@ -63,4 +63,11 @@ public class AuthService {
 
         return user;
     }
+
+    public User findUserById(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND,
+                        "Kullanici bulunamadi"));
+    }
 }

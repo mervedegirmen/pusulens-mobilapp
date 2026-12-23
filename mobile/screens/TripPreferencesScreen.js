@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCities } from '../services/api';
+import { getCities, generateRoute } from '../services/api';
 import {
     View,
     Text,
@@ -21,7 +21,30 @@ const INTERESTS = [
 
 const DURATIONS = ['2 saat', '4 saat', '6 saat', 'Tam gün'];
 
-export default function TripPreferencesScreen({ onBack }) {
+const INTEREST_MAP = {
+    '🏛️ Tarih': 'history',
+    '🎨 Sanat': 'art',
+    '🏙️ Mimari': 'architecture',
+    '🌿 Doğa': 'nature',
+    '🏺 Müzeler': 'museum',
+    '🍽️ Gastronomi': 'gastronomy',
+};
+
+const DURATION_MAP = {
+    '2 saat': 120,
+    '4 saat': 240,
+    '6 saat': 360,
+    'Tam gün': 480,
+};
+
+const CITY_COORDINATES = {
+    'İstanbul': {
+        latitude: 41.0082,
+        longitude: 28.9784,
+    },
+};
+
+export default function TripPreferencesScreen({ onBack, onRouteGenerated }) {
     const [selectedInterests, setSelectedInterests] = useState([]);
     const [selectedDuration, setSelectedDuration] = useState('4 saat');
     const [cities, setCities] = useState([]);
@@ -52,24 +75,42 @@ export default function TripPreferencesScreen({ onBack }) {
         );
     };
 
-    const handleGenerateRoute = () => {
-        if (!selectedCity) {
-        Alert.alert(
-            'Şehir seçilemedi',
-            'Şehir listesi henüz yüklenmedi. API bağlantısını kontrol edip tekrar dene.'
-        );
+    const handleGenerateRoute = async () => {
+    if (!selectedCity) {
+        Alert.alert('Şehir seçilemedi', 'Lütfen bir şehir seç.');
         return;
     }
-        if (selectedInterests.length === 0) {
-            Alert.alert('İlgi alanı seç', 'En az bir ilgi alanı seçmelisin.');
-            return;
-        }
 
-        Alert.alert(
-            'Tercihlerin kaydedildi!',
-            `Şehir: ${selectedCity}\nSüre: ${selectedDuration}\nİlgi alanları: ${selectedInterests.join(', ')}\n\nRota oluşturma özelliğini sonraki aşamada ekleyeceğiz.`
+    if (selectedInterests.length === 0) {
+        Alert.alert('İlgi alanı seç', 'En az bir ilgi alanı seçmelisin.');
+        return;
+    }
+
+    const coordinates = CITY_COORDINATES[selectedCity];
+
+    if (!coordinates) {
+        Alert.alert('Şehir desteklenmiyor', 'Bu şehir için henüz rota oluşturulamıyor.');
+        return;
+    }
+
+    const durationMinutes = DURATION_MAP[selectedDuration];
+    const interests = selectedInterests.map(
+        (interest) => INTEREST_MAP[interest]
+    );
+
+    try {
+        const route = await generateRoute(
+            coordinates.latitude,
+            coordinates.longitude,
+            durationMinutes,
+            interests
         );
-    };
+
+        onRouteGenerated(route);
+    } catch (error) {
+        Alert.alert('Rota oluşturulamadı', error.message);
+    }
+};
 
     return (
         <SafeAreaView style={styles.container}>

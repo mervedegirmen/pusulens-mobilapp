@@ -4,7 +4,8 @@ import ProfileScreen from './screens/ProfileScreen';
 import FavoritesScreen from './screens/FavoritesScreen';
 import MyRoutesScreen from './screens/MyRoutesScreen';
 import React, { useState } from 'react';
-import { getCities, getPlaces } from './services/api';
+import { getCities, getPlaces, getNearbyPlaces } from './services/api';
+import RouteResultsScreen from './screens/RouteResultsScreen';
 import {
   View,
   Text,
@@ -67,15 +68,31 @@ export default function App() {
 
   loadPlaces();
 }, []);
+
   const [currentScreen, setCurrentScreen] = useState('auth');
+  const [generatedRoute, setGeneratedRoute] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
+  const [routeResultsReturnScreen, setRouteResultsReturnScreen] = useState('preferences');
 if (currentScreen === 'auth') {
-  return <AuthScreen />;
+  return (
+  <AuthScreen
+    onLoginSuccess={(user) => {
+      setCurrentUser(user);
+      setCurrentScreen('home');
+    }}
+  />
+);
 }
 if (currentScreen === 'profile') {
   return (
     <ProfileScreen
+      user={currentUser}
+      onLogout={() => {
+  setCurrentUser(null);
+  setCurrentScreen('auth');
+}}
       onBack={() => setCurrentScreen('home')}
       onFavorites={() => {
   setFavoritesReturnScreen('profile');
@@ -91,6 +108,7 @@ onRoutes={() => {
 if (currentScreen === 'favorites') {
   return (
     <FavoritesScreen
+      accessToken={currentUser?.accessToken}
       onBack={() => setCurrentScreen(favoritesReturnScreen)}
     />
   );
@@ -99,6 +117,21 @@ if (currentScreen === 'routes') {
   return (
     <MyRoutesScreen
       onBack={() => setCurrentScreen(routesReturnScreen)}
+      accessToken={currentUser?.accessToken}
+      onViewRoute={(route) => {
+        setRouteResultsReturnScreen('routes');
+  setGeneratedRoute(route);
+  setCurrentScreen('routeResults');
+}}
+    />
+  );
+}
+if (currentScreen === 'routeResults') {
+  return (
+    <RouteResultsScreen
+      route={generatedRoute}
+      accessToken={currentUser?.accessToken}
+      onBack={() => setCurrentScreen(routeResultsReturnScreen)}
     />
   );
 }
@@ -106,6 +139,10 @@ if (currentScreen === 'preferences') {
   return (
     <TripPreferencesScreen
       onBack={() => setCurrentScreen('home')}
+      onRouteGenerated={(route) => {
+  setGeneratedRoute(route);
+  setCurrentScreen('routeResults');
+}}
     />
   );
 }

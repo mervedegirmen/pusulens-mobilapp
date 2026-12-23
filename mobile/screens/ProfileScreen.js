@@ -24,7 +24,7 @@ const MENU_ITEMS = [
   { icon: '⚙', title: 'Hesap Ayarları', subtitle: 'Hesap bilgilerimi düzenle' },
 ];
 
-export default function ProfileScreen({ onBack, onFavorites, onRoutes }) {
+export default function ProfileScreen({ onBack, onFavorites, onRoutes, user, onLogout }) {
   const showComingSoon = (feature) => {
     Alert.alert(
       'Yakında hazır!',
@@ -69,11 +69,15 @@ export default function ProfileScreen({ onBack, onFavorites, onRoutes }) {
           </View>
 
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>Pusulens Gezgini</Text>
-            <Text style={styles.profileEmail}>
-              Hesap bilgileri yüklenmedi
-            </Text>
-            <Text style={styles.demoLabel}>ÖRNEK PROFİL</Text>
+            <Text style={styles.profileName}>
+  {user?.name ?? 'Pusulens Gezgini'}
+</Text>
+<Text style={styles.profileEmail}>
+  {user?.email ?? 'Hesap bilgileri yüklenmedi'}
+</Text>
+{!user && (
+  <Text style={styles.demoLabel}>ÖRNEK PROFİL</Text>
+)}
           </View>
         </View>
 
@@ -136,12 +140,7 @@ export default function ProfileScreen({ onBack, onFavorites, onRoutes }) {
 
         <TouchableOpacity
           style={styles.logoutButton}
-          onPress={() =>
-            Alert.alert(
-              'Çıkış Yap',
-              'Oturum yönetimi backend bağlantısı tamamlandığında aktif olacak.'
-            )
-          }
+          onPress={onLogout}
         >
           <Text style={styles.logoutText}>Çıkış Yap</Text>
         </TouchableOpacity>

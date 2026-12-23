@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getSavedRoutes, deleteSavedRoute } from '../services/api';
 import {
   View,
   Text,
@@ -8,35 +9,35 @@ import {
   Alert,
 } from 'react-native';
 
-const SAMPLE_ROUTES = [
-  {
-    id: '1',
-    title: 'İstanbul Kültür Rotası',
-    city: 'İstanbul',
-    duration: '2 Gün',
-    places: ['Ayasofya', 'Topkapı Sarayı', 'Galata Kulesi'],
-    status: 'Tamamlandı',
-  },
-  {
-    id: '2',
-    title: 'Kapadokya Keşif Rotası',
-    city: 'Nevşehir',
-    duration: '3 Gün',
-    places: ['Göreme', 'Uçhisar Kalesi', 'Paşabağları'],
-    status: 'Planlandı',
-  },
-  {
-    id: '3',
-    title: 'İzmir Tarih Rotası',
-    city: 'İzmir',
-    duration: '1 Gün',
-    places: ['Efes Antik Kenti', 'Şirince'],
-    status: 'Planlandı',
-  },
-];
+export default function MyRoutesScreen({ onBack, accessToken, onViewRoute }) {
+  const [routes, setRoutes] = useState([]);
 
-export default function MyRoutesScreen({ onBack }) {
-  const [routes] = useState(SAMPLE_ROUTES);
+  useEffect(() => {
+  if (!accessToken) return;
+
+  const loadRoutes = async () => {
+    try {
+      const data = await getSavedRoutes(accessToken);
+      setRoutes(data);
+    } catch (error) {
+      console.log('Rotalar yüklenemedi:', error);
+    }
+  };
+
+  loadRoutes();
+}, [accessToken]);
+
+const handleDeleteRoute = async (id) => {
+  try {
+    await deleteSavedRoute(id, accessToken);
+    setRoutes((prevRoutes) =>
+      prevRoutes.filter((route) => route.id !== id)
+    );
+    Alert.alert('Başarılı', 'Rota silindi.');
+  } catch (error) {
+    Alert.alert('Hata', 'Rota silinemedi.');
+  }
+};
 
   return (
     <View style={styles.container}>
@@ -73,47 +74,41 @@ export default function MyRoutesScreen({ onBack }) {
           routes.map((route) => (
             <View key={route.id} style={styles.card}>
               <View style={styles.cardTop}>
-                <Text style={styles.city}>⌖ {route.city}</Text>
-                <View
-                  style={[
-                    styles.statusBadge,
-                    route.status === 'Tamamlandı' &&
-                      styles.completedBadge,
-                  ]}
-                >
-                  <Text style={styles.statusText}>
-                    {route.status}
-                  </Text>
-                </View>
+                <Text style={styles.city}>⌖ İstanbul</Text>
               </View>
 
-              <Text style={styles.routeTitle}>{route.title}</Text>
-              <Text style={styles.duration}>◷ {route.duration}</Text>
+              <Text style={styles.routeTitle}>{route.name}</Text>
+              <Text style={styles.duration}>
+  ◷ {route.route?.totalDurationMinutes ?? 0} dakika
+</Text>
 
               <View style={styles.divider} />
 
               <Text style={styles.placesLabel}>ROTA DURAKLARI</Text>
 
-              {route.places.map((place, index) => (
+              {(route.route?.stops || []).map((place, index) => (
                 <View key={`${route.id}-${index}`} style={styles.placeRow}>
                   <View style={styles.placeDot} />
-                  <Text style={styles.placeText}>{place}</Text>
+                  <Text style={styles.placeText}>{place.name}</Text>
                 </View>
               ))}
 
               <TouchableOpacity
                 style={styles.detailButton}
-                onPress={() =>
-                  Alert.alert(
-                    'Rota Detayları',
-                    'Rota detay ekranı yakında eklenecek.'
-                  )
-                }
+                onPress={() => onViewRoute?.(route.route)}
               >
                 <Text style={styles.detailButtonText}>
                   Rotayı İncele →
                 </Text>
               </TouchableOpacity>
+              <TouchableOpacity
+  style={styles.detailButton}
+  onPress={() => handleDeleteRoute(route.id)}
+>
+  <Text style={styles.detailButtonText}>
+    Rotayı Sil
+  </Text>
+</TouchableOpacity>
             </View>
           ))
         )}

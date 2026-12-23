@@ -1,5 +1,5 @@
 import React from 'react';
-import { addFavorite } from '../services/api';
+import { addFavorite, saveRoute } from '../services/api';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import {
   View,
@@ -13,6 +13,14 @@ import {
 
 export default function RouteResultsScreen({ route, onBack, accessToken }) {
   const stops = route?.stops ?? [];
+  const handleSaveRoute = async () => {
+  try {
+    await saveRoute('İstanbul Gezi Rotam', route, accessToken);
+    Alert.alert('Başarılı', 'Rotan kaydedildi! 🗺️');
+  } catch (error) {
+    Alert.alert('Hata', 'Rota kaydedilemedi: ' + error.message);
+  }
+};
   const handleAddFavorite = async (stop) => {
   try {
     await addFavorite(stop, accessToken);
@@ -78,6 +86,20 @@ export default function RouteResultsScreen({ route, onBack, accessToken }) {
     ))}
   </MapView>
 )}
+        <TouchableOpacity
+  onPress={handleSaveRoute}
+  style={{
+    backgroundColor: '#315F46',
+    padding: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+    marginBottom: 24,
+  }}
+>
+  <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '700' }}>
+    ♡ Rotayı Kaydet
+  </Text>
+</TouchableOpacity>
         <Text style={styles.sectionTitle}>Gezi Durakların</Text>
 
         {stops.map((stop, index) => (

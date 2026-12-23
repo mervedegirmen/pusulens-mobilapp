@@ -74,6 +74,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [favoritesReturnScreen, setFavoritesReturnScreen] = useState('home');
   const [routesReturnScreen, setRoutesReturnScreen] = useState('home');
+  const [routeResultsReturnScreen, setRouteResultsReturnScreen] = useState('preferences');
 if (currentScreen === 'auth') {
   return (
   <AuthScreen
@@ -116,6 +117,12 @@ if (currentScreen === 'routes') {
   return (
     <MyRoutesScreen
       onBack={() => setCurrentScreen(routesReturnScreen)}
+      accessToken={currentUser?.accessToken}
+      onViewRoute={(route) => {
+        setRouteResultsReturnScreen('routes');
+  setGeneratedRoute(route);
+  setCurrentScreen('routeResults');
+}}
     />
   );
 }
@@ -124,7 +131,7 @@ if (currentScreen === 'routeResults') {
     <RouteResultsScreen
       route={generatedRoute}
       accessToken={currentUser?.accessToken}
-      onBack={() => setCurrentScreen('preferences')}
+      onBack={() => setCurrentScreen(routeResultsReturnScreen)}
     />
   );
 }

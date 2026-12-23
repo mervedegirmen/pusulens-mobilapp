@@ -1,5 +1,5 @@
 
-const API_BASE_URL = 'http://172.29.3.226:8080';
+const API_BASE_URL = 'http://172.29.2.1:8080';
 
 export async function getCities() {
   const response = await fetch(`${API_BASE_URL}/api/cities`);
@@ -150,4 +150,48 @@ export async function addFavorite(place, accessToken) {
   }
 
   return response.json();
+}
+
+export async function saveRoute(name, route, accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/saved-routes`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ name, route }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Rota kaydedilemedi: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function getSavedRoutes(accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/saved-routes`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Kayıtlı rotalar alınamadı: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function deleteSavedRoute(id, accessToken) {
+  const response = await fetch(`${API_BASE_URL}/api/saved-routes/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Rota silinemedi: ${response.status}`);
+  }
 }

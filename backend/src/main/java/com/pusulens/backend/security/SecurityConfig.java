@@ -23,7 +23,7 @@ public class SecurityConfig {
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET,
-                    "/health",
+                    "/api/health",
                     "/api/cities/**",
                     "/api/places/**",
                     "/api/test/**"
